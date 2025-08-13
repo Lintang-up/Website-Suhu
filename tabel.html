@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Histori Suhu & Listrik</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css"
+      rel="stylesheet"
+    />
+    <!-- jQuery harus di atas -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+      body {
+        background-color: #f4f7fa;
+        font-family: "Segoe UI", sans-serif;
+      }
+      .navbar-brand {
+        font-weight: bold;
+      }
+      .card {
+        border: none;
+        border-radius: 1rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+      }
+      .table thead {
+        background-color: #e9ecef;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-light bg-white shadow-sm mb-4">
+      <div class="container">
+        <a class="navbar-brand" href="#">Histori Suhu & Listrik</a>
+      </div>
+    </nav>
+
+    <div class="container mb-5">
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="card-title mb-0">Riwayat Data Sensor</h5>
+          <a href="index.html" class="btn btn-outline-primary btn-sm"
+            >← Kembali</a
+          >
+        </div>
+
+        <div class="table-responsive">
+          <table
+            id="historyTable"
+            class="table table-bordered table-hover align-middle"
+          >
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Waktu</th>
+                <th>Suhu (°C)</th>
+                <th>Penggunaan Listrik (Watt)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Data akan diisi oleh JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function fetchLatestSensorData() {
+        try {
+          const response = await fetch(
+            "https://fewpwfdauqjatjlpvxzo.supabase.co/rest/v1/tb_listrik?select=*&order=id.desc",
+            {
+              headers: {
+                apikey:
+                  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZld3B3ZmRhdXFqYXRqbHB2eHpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjY2NDQyODEsImV4cCI6MjA0MjIyMDI4MX0.3X_aiNj8ytx7yOLpTPC_q-wc4XHzUT0HrSGfUs1z6A8",
+                Authorization:
+                  "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZld3B3ZmRhdXFqYXRqbHB2eHpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MjY2NDQyODEsImV4cCI6MjA0MjIyMDI4MX0.3X_aiNj8ytx7yOLpTPC_q-wc4XHzUT0HrSGfUs1z6A8",
+              },
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error("Gagal mengambil data dari Supabase");
+          }
+
+          const data = await response.json();
+          const tbody = $("#historyTable tbody");
+          tbody.empty(); // Kosongkan isi lama jika ada
+
+          data.forEach((item, index) => {
+            const waktu = new Date(item.waktu);
+            const formattedTime = waktu.toLocaleTimeString("id-ID", {
+              hour12: false,
+            });
+            const formattedDate = waktu.toLocaleDateString("id-ID");
+            const waktuGabung = `${formattedTime} ${formattedDate}`;
+
+            tbody.append(`
+                <tr>
+                <td>${index + 1}</td>
+                <td>${waktuGabung}</td>
+                <td>${item.suhu_ruang}</td>
+                <td>${item.watt_ruang}</td>
+                </tr>
+            `);
+          });
+
+          $("#historyTable").DataTable({
+            pageLength: 10,
+            lengthChange: false,
+            ordering: false,
+            destroy: true, // Penting agar bisa di-reinit jika dipanggil ulang
+            language: {
+              paginate: {
+                previous: "Sebelumnya",
+                next: "Berikutnya",
+              },
+              info: "Menampilkan _START_ hingga _END_ dari _TOTAL_ data",
+              infoEmpty: "Tidak ada data",
+              emptyTable: "Belum ada data histori",
+            },
+          });
+        } catch (error) {
+          console.error("Error:", error);
+        }
+      }
+
+      $(document).ready(function () {
+        fetchLatestSensorData();
+      });
+    </script>
+  </body>
+</html>
