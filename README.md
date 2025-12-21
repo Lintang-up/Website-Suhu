@@ -36,7 +36,7 @@ Repository ini berisi sistem dashboard berbasis web untuk memantau suhu ruangan 
 
 1.  **Clone repositori:**
     ```bash
-    git clone [https://github.com/username-anda/website-suhu.git](https://github.com/username-anda/website-suhu.git)
+    git clone [https://github.com/username-anda/iot-fan-automation-dashboard.git](https://github.com/username-anda/iot-fan-automation-dashboard.git)
     ```
 2.  **Konfigurasi Supabase:**
     Kode saat ini menggunakan URL API dan API Key yang sudah terpasang di dalam skrip `fetch()`. Jika ingin menggunakan database sendiri, silakan ubah bagian:
